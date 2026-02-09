@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THRIVE™ Spider Chart — GenAI Competency Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #0D4F4F;
+    --teal-mid: #1A7373;
+    --teal-light: #2E8B8B;
+    --gold: #D4A84B;
+    --gold-dark: #B8860B;
+    --gold-muted: #8B6914;
+    --bg: #f8faf9;
+    --bg-gradient: linear-gradient(160deg, #f0f5f3 0%, #e4eeeb 40%, #f5f0e8 100%);
+    --card: #ffffff;
+    --text: #2a2a2a;
+    --text-secondary: #5a5a5a;
+    --text-muted: #888;
+    --border: #e2e2e2;
+    --serif: 'Crimson Pro', Georgia, serif;
+    --sans: 'DM Sans', -apple-system, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg-gradient);
+    min-height: 100vh;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+    animation: fadeDown 0.6s ease;
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .header h1 {
+    font-family: var(--serif);
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--teal);
+    letter-spacing: 10px;
+    margin-bottom: 4px;
+  }
+  .header .subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+  }
+  .header .tagline {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 12px;
+    color: var(--gold-dark);
+    margin-top: 4px;
+    opacity: 0.8;
+  }
+  .gold-rule {
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 10px auto 0;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 2px 24px rgba(13, 79, 79, 0.07), 0 0 0 1px rgba(13, 79, 79, 0.04);
+    margin-bottom: 20px;
+    animation: fadeUp 0.5s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card:nth-child(2) { animation-delay: 0.08s; }
+  .card:nth-child(3) { animation-delay: 0.16s; }
+  .card:nth-child(4) { animation-delay: 0.24s; }
+
+  /* ── Controls ── */
+  .controls {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+  .control-group { flex: 1; min-width: 220px; }
+  .control-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+  select {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: var(--sans);
+    border: 2px solid var(--teal);
+    border-radius: 10px;
+    background: white;
+    color: var(--teal);
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230D4F4F' fill='none' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+  select:focus { outline: none; box-shadow: 0 0 0 3px rgba(13, 79, 79, 0.15); }
+
+  .btn {
+    padding: 10px 20px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-compare {
+    background: var(--teal);
+    color: white;
+  }
+  .btn-compare.active {
+    background: var(--gold);
+    color: white;
+  }
+  .btn-compare:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(13, 79, 79, 0.25); }
+
+  .btn-print {
+    background: transparent;
+    color: var(--teal);
+    border: 1.5px solid var(--teal);
+    font-size: 12px;
+    padding: 8px 16px;
+  }
+  .btn-print:hover { background: var(--teal); color: white; }
+
+  /* ── Chart Area ── */
+  .chart-area {
+    display: flex;
+    justify-content: center;
+    position: relative;
+    padding: 10px 0;
+  }
+  .chart-svg {
+    max-width: 420px;
+    width: 100%;
+    height: auto;
+  }
+  .chart-svg text { user-select: none; }
+  .chart-svg .domain-dot { cursor: pointer; transition: r 0.2s ease; }
+  .chart-svg .domain-dot:hover { filter: brightness(1.15); }
+
+  /* ── Tooltip ── */
+  .tooltip {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 220px;
+    background: white;
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.14);
+    font-size: 12px;
+    z-index: 10;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+  }
+  .tooltip.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .tooltip .tip-title { font-weight: 700; margin-bottom: 3px; }
+  .tooltip .tip-level { color: var(--text-muted); font-style: italic; margin-bottom: 8px; font-size: 11px; }
+  .tooltip .tip-heading { font-weight: 700; color: var(--text); margin-bottom: 4px; font-size: 11px; }
+  .tooltip ul { margin: 0; padding-left: 16px; color: var(--text-secondary); }
+  .tooltip li { margin-bottom: 3px; line-height: 1.4; }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; }
+  .legend-line {
+    width: 24px;
+    height: 3px;
+    border-radius: 2px;
+  }
+
+  /* ── Custom Sliders ── */
+  .sliders-card h3 {
+    color: var(--teal);
+    font-size: 18px;
+    margin-bottom: 16px;
+    font-family: var(--serif);
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+  .slider-label {
+    width: 150px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .slider-label .key { font-weight: 700; }
+  input[type="range"] {
+    flex: 1;
+    height: 6px;
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--teal);
+    border: 3px solid white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    cursor: pointer;
+  }
+  .slider-badge {
+    min-width: 90px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  /* ── Summary Grid ── */
+  .summary h3 {
+    color: var(--teal);
+    font-size: 18px;
+    font-family: var(--serif);
+    margin-bottom: 4px;
+  }
+  .summary .hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+  .domain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px;
+  }
+  .domain-card {
+    padding: 14px;
+    border-radius: 0 10px 10px 0;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 4px solid;
+  }
+  .domain-card:hover { transform: translateX(2px); }
+  .domain-card .dc-header { display: flex; align-items: flex-start; }
+  .domain-card .dc-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+  .domain-card .dc-name { font-weight: 700; font-size: 13px; color: var(--text); }
+  .domain-card .dc-desc { font-size: 11px; color: var(--text-secondary); }
+  .domain-card .dc-level { font-size: 12px; font-weight: 700; margin-top: 4px; }
+  .domain-card .dc-kpi {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid var(--border);
+  }
+  .domain-card .dc-outcomes {
+    margin-top: 10px;
+    padding-top: 10px;
+    font-size: 11px;
+    display: none;
+  }
+  .domain-card.expanded .dc-outcomes { display: block; }
+  .domain-card .dc-outcomes .outcomes-title { font-weight: 700; margin-bottom: 4px; }
+  .domain-card .dc-outcomes ul { margin: 0; padding-left: 16px; color: var(--text-secondary); }
+  .domain-card .dc-outcomes li { margin-bottom: 3px; }
+
+  /* ── Insight Panel ── */
+  .insight-panel {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .insight-box {
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+  .insight-box strong { display: block; margin-bottom: 6px; }
+  .insight-box p { margin: 0; color: var(--text-secondary); line-height: 1.5; }
+
+  /* ── Footer Bars ── */
+  .dev-focus {
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-left: 4px solid var(--gold);
+    border-radius: 0 10px 10px 0;
+    background: linear-gradient(90deg, rgba(212,168,75,0.1) 0%, transparent 100%);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .dev-focus strong { color: var(--teal); }
+
+  .biae-bar {
+    margin-top: 14px;
+    padding: 12px;
+    background: rgba(13, 79, 79, 0.04);
+    border-radius: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .footer {
+    margin-top: 28px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .footer a { color: var(--teal); text-decoration: none; font-weight: 600; }
+  .footer a:hover { text-decoration: underline; }
+
+  /* ── Print ── */
+  @media print {
+    body { background: white; }
+    .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+    .btn, .controls .btn { display: none; }
+    .tooltip { display: none !important; }
+    .domain-card .dc-outcomes { display: block !important; }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    .header h1 { font-size: 32px; letter-spacing: 6px; }
+    .controls { flex-direction: column; }
+    .chart-area { flex-direction: column; align-items: center; }
+    .tooltip { position: relative; top: 0; right: 0; width: 100%; margin-top: 10px; }
+    .insight-panel { grid-template-columns: 1fr; }
+    .domain-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>T H R I V E™</h1>
+    <div class="subtitle">GenAI Competency Assessment for L&D Leaders</div>
+    <div class="tagline">From Course Catalog to Performance Ecology™</div>
+    <div class="gold-rule"></div>
+  </div>
+
+  <!-- Chart Card -->
+  <div class="card" id="chartCard">
+    <div class="controls">
+      <div class="control-group">
+        <label>Select Role</label>
+        <select id="roleSelect"></select>
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+        <button class="btn btn-compare" id="compareBtn" onclick="toggleComparison()">Show ID vs CLO</button>
+        <button class="btn btn-print" onclick="window.print()">🖨 Print</button>
+      </div>
+    </div>
+
+    <div class="chart-area" id="chartArea">
+      <svg class="chart-svg" viewBox="0 0 400 400" id="chartSvg"></svg>
+      <div class="tooltip" id="tooltip"></div>
+    </div>
+
+    <div class="legend" id="legend" style="display:none;"></div>
+  </div>
+
+  <!-- Custom Assessment Card -->
+  <div class="card sliders-card" id="slidersCard" style="display:none;">
+    <h3>Self-Assessment</h3>
+    <div id="slidersContainer"></div>
+  </div>
+
+  <!-- Summary Card -->
+  <div class="card summary">
+    <h3 id="summaryTitle">Proficiency Summary</h3>
+    <p class="hint">Click domain cards to see learning outcomes</p>
+    <div class="domain-grid" id="domainGrid"></div>
+  </div>
+
+  <!-- Insight Panel (shown when comparison is on) -->
+  <div class="card" id="insightCard" style="display:none;">
+    <h3 style="color:var(--teal);font-family:var(--serif);font-size:18px;margin-bottom:14px;">Key Insight: ID vs CLO Shape</h3>
+    <div class="insight-panel">
+      <div class="insight-box" style="background:rgba(46,139,139,0.06);">
+        <strong style="color:#2E8B8B;">Instructional Designer</strong>
+        <p>High <strong>H</strong> (Harness) — writes prompts, builds content. Lower <strong>V/E</strong> — executes strategy, doesn't set it.</p>
+      </div>
+      <div class="insight-box" style="background:rgba(212,168,75,0.06);">
+        <strong style="color:#B8860B;">Chief Learning Officer</strong>
+        <p>High <strong>V</strong> (Vision) + <strong>E</strong> (Evolve) — sets strategy, shapes culture, owns Cognitive Preservation. Lower <strong>H</strong> — directs quality, doesn't write prompts.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Bars -->
+  <div class="dev-focus">
+    <strong>Development Focus:</strong> Prioritize domains where you're 2+ levels below your target role. Use the Human Context Layer™ principle: AI gives you the baseline, you add the experience.
+  </div>
+  <div class="biae-bar">
+    <strong>BIAE Levels:</strong> Beginner (0-1 yrs) → Intermediate (1-2 yrs) → Advanced (2-3 yrs) → Expert (3+ yrs GenAI experience)
+  </div>
+
+  <div class="footer">
+    THRIVE™ GenAI Competency Framework &nbsp;·&nbsp; © 2026 Vishnu Priya &nbsp;·&nbsp; <a href="https://topmate.io/vishnupriya" target="_blank">topmate.io/vishnupriya</a>
+  </div>
+</div>
+
+<script>
+// ─── Data ───
+const roles = {
+  "Instructional Designer (0-3 yrs)": { T:2, H:2, R:2, I:1, V:1, E:1 },
+  "Senior Learning Designer (3-5 yrs)": { T:2, H:3, R:3, I:2, V:2, E:2 },
+  "L&D Manager (5-8 yrs)": { T:2, H:2, R:3, I:3, V:3, E:2 },
+  "Learning Technologist (3-6 yrs)": { T:3, H:3, R:2, I:2, V:2, E:1 },
+  "Director of L&D (8-12 yrs)": { T:3, H:2, R:3, I:3, V:4, E:3 },
+  "VP/Head of Learning (10-15 yrs)": { T:3, H:2, R:4, I:4, V:4, E:4 },
+  "Chief Learning Officer (15+ yrs)": { T:3, H:2, R:4, I:4, V:4, E:4 },
+  "Custom Assessment": { T:1, H:1, R:1, I:1, V:1, E:1 }
+};
+
+const domains = [
+  { key:'T', name:'Tech Fluency', color:'#0D4F4F', desc:'AI literacy, IT governance, data readiness',
+    kpi:'Target: 30–50% faster AI adoption • 50–70% fewer failed pilots',
+    outcomes: {
+      1:['Define GenAI vs traditional AI','Navigate major AI platforms','Recognize AI limitations'],
+      2:['Evaluate AI tools against L&D requirements','Navigate IT Security (ISO 27001, SOC2)','Assess vendor claims critically'],
+      3:['Design RAG systems','Assess data readiness (SCORM, PDFs)','Evaluate build vs buy vs enterprise license'],
+      4:['Architect org-wide AI-L&D ecosystems','Advise C-suite on AI strategy','Build AI Centers of Excellence']
+    }},
+  { key:'H', name:'Harness', color:'#1A7373', desc:'Prompt directing, Human-on-the-Loop',
+    kpi:'Target: 50–80% faster content creation • 2–3x faster time-to-information',
+    outcomes: {
+      1:['Write prompts for learning objectives','Draft outlines with AI','Apply ROLE-CONTEXT-TASK-FORMAT'],
+      2:['Audit prompt libraries for validity','Build prompt governance standards','Establish Human-in-the-Loop workflows'],
+      3:['Architect roleplay agents','Design Human-on-the-Loop systems','Optimize cost-quality-speed trade-offs'],
+      4:['Design enterprise AI architectures','Build intelligent tutoring systems','Pioneer novel prompting techniques']
+    }},
+  { key:'R', name:'Reinvent', color:'#2E8B8B', desc:'Performance Ecology™',
+    kpi:'Target: 30–50% less training time • 25–40% better retention',
+    outcomes: {
+      1:['Identify AI-suitable ADDIE phases','Generate Bloom-aligned objectives','Apply Human Context Layer™'],
+      2:['Design AI practice simulations','Create personalized learning paths','Implement rapid localization'],
+      3:['Architect Just-in-Time support','Build skills gap analysis with AI','Create Learning in Flow of Work'],
+      4:['Design AI-native Performance Ecologies™','Build enterprise knowledge bots','Transform learning culture']
+    }},
+  { key:'I', name:'Integrity', color:'#D4A84B', desc:'Ethics, Red Team protocols',
+    kpi:'Target: Zero privacy breaches • 100% bias audit compliance',
+    outcomes: {
+      1:['Explain AI ethics to teams','Identify data privacy risks','Disclose AI use appropriately'],
+      2:['Audit content for bias','Design review workflows','Evaluate vendor data handling'],
+      3:['Implement Red Team protocols','Design data sovereignty compliance','Navigate EU AI Act'],
+      4:['Develop enterprise governance policies','Lead AI ethics committees','Shape industry standards']
+    }},
+  { key:'V', name:'Vision', color:'#B8860B', desc:'Strategy, token economics',
+    kpi:'Target: 75–90% pilot-to-scale success • 2–3x faster approval',
+    outcomes: {
+      1:['Articulate AI benefits in business language','Identify quick-win use cases','Track efficiency metrics'],
+      2:['Build business cases','Design pilots with success criteria','Present to senior leadership'],
+      3:['Develop multi-year roadmaps','Model token economics','Create performance attribution models'],
+      4:['Define enterprise vision at board level','Lead cross-functional transformation','Pioneer thought leadership']
+    }},
+  { key:'E', name:'Evolve', color:'#8B6914', desc:'Culture, Cognitive Preservation',
+    kpi:'Target: 80–95% adoption • 2–3x faster capability spread',
+    outcomes: {
+      1:['Facilitate safe AI experimentation','Support colleagues through anxiety','Identify readiness gaps'],
+      2:['Design AI upskilling programs','Build communities of practice','Develop AI champions'],
+      3:['Design Cognitive Preservation strategy','Create organizational learning memory','Transform expertise to collective intelligence'],
+      4:['Design regenerative L&D models','Build org-wide AI culture','Shape future of human-AI collaboration']
+    }}
+];
+
+const levels = ['','Beginner','Intermediate','Advanced','Expert'];
+const cx = 200, cy = 200, maxR = 150;
+let selectedRole = "L&D Manager (5-8 yrs)";
+let showComparison = false;
+let customScores = { T:2, H:2, R:2, I:2, V:2, E:2 };
+let hoveredDomain = null;
+let expandedCard = null;
+
+// ─── Helpers ───
+function getPoint(i, val) {
+  const angle = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+  const r = (val / 4) * maxR;
+  return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
+}
+function makePath(data) {
+  return domains.map((d, i) => {
+    const p = getPoint(i, data[d.key]);
+    return `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`;
+  }).join(' ') + ' Z';
+}
+function getScores() {
+  return selectedRole === "Custom Assessment" ? customScores : roles[selectedRole];
+}
+
+// ─── Populate Select ───
+const sel = document.getElementById('roleSelect');
+Object.keys(roles).forEach(r => {
+  const opt = document.createElement('option');
+  opt.value = r; opt.textContent = r;
+  if (r === selectedRole) opt.selected = true;
+  sel.appendChild(opt);
+});
+sel.addEventListener('change', e => { selectedRole = e.target.value; render(); });
+
+// ─── Toggle Comparison ───
+function toggleComparison() {
+  showComparison = !showComparison;
+  render();
+}
+
+// ─── Render ───
+function render() {
+  const scores = getScores();
+  const svg = document.getElementById('chartSvg');
+  const idScores = roles["Instructional Designer (0-3 yrs)"];
+  const cloScores = roles["Chief Learning Officer (15+ yrs)"];
+
+  // Build SVG
+  let svgHTML = '';
+
+  // Grid rings
+  for (let lv = 1; lv <= 4; lv++) {
+    const pts = Array.from({length:6}, (_,i) => getPoint(i, lv)).map(p => `${p.x},${p.y}`).join(' ');
+    svgHTML += `<polygon points="${pts}" fill="none" stroke="#e0e0e0" stroke-width="1"/>`;
+  }
+  // Axis lines
+  domains.forEach((_, i) => {
+    const p = getPoint(i, 4);
+    svgHTML += `<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="#d0d0d0" stroke-width="1"/>`;
+  });
+
+  // Comparison overlays
+  if (showComparison) {
+    svgHTML += `<path d="${makePath(idScores)}" fill="rgba(46,139,139,0.12)" stroke="#2E8B8B" stroke-width="2" stroke-dasharray="6,4"/>`;
+    svgHTML += `<path d="${makePath(cloScores)}" fill="rgba(212,168,75,0.12)" stroke="#D4A84B" stroke-width="2" stroke-dasharray="6,4"/>`;
+  }
+
+  // Main shape
+  svgHTML += `<path d="${makePath(scores)}" fill="rgba(13,79,79,0.22)" stroke="#0D4F4F" stroke-width="3"/>`;
+
+  // Dots
+  domains.forEach((d, i) => {
+    const p = getPoint(i, scores[d.key]);
+    const r = hoveredDomain === d.key ? 12 : 8;
+    svgHTML += `<circle class="domain-dot" cx="${p.x}" cy="${p.y}" r="${r}" fill="${d.color}" stroke="white" stroke-width="2.5" data-key="${d.key}" onmouseenter="hoverDomain('${d.key}')" onmouseleave="unhoverDomain()"/>`;
+  });
+
+  // Labels
+  domains.forEach((d, i) => {
+    const p = getPoint(i, 4.65);
+    svgHTML += `<text x="${p.x}" y="${p.y}" text-anchor="middle" dominant-baseline="middle" style="font-size:15px;font-weight:bold;fill:${d.color};font-family:'Crimson Pro',Georgia,serif;">${d.key}</text>`;
+    svgHTML += `<text x="${p.x}" y="${p.y + 14}" text-anchor="middle" style="font-size:9px;fill:#777;font-family:'DM Sans',sans-serif;">${d.name}</text>`;
+  });
+
+  // Level labels on vertical axis
+  for (let lv = 1; lv <= 4; lv++) {
+    const yy = cy - (lv / 4) * maxR + 4;
+    svgHTML += `<text x="${cx + 8}" y="${yy}" style="font-size:8px;fill:#aaa;font-family:'DM Sans',sans-serif;">${levels[lv][0]}</text>`;
+  }
+
+  svg.innerHTML = svgHTML;
+
+  // Compare btn state
+  const btn = document.getElementById('compareBtn');
+  btn.textContent = showComparison ? '✓ ID vs CLO Comparison' : 'Show ID vs CLO';
+  btn.className = 'btn btn-compare' + (showComparison ? ' active' : '');
+
+  // Legend
+  const leg = document.getElementById('legend');
+  if (showComparison) {
+    leg.style.display = 'flex';
+    leg.innerHTML = `
+      <div class="legend-item"><div class="legend-line" style="background:#2E8B8B;"></div><span>Instructional Designer</span></div>
+      <div class="legend-item"><div class="legend-line" style="background:#D4A84B;"></div><span>Chief Learning Officer</span></div>
+      <div class="legend-item"><div class="legend-line" style="background:#0D4F4F;"></div><span>${selectedRole}</span></div>`;
+  } else {
+    leg.style.display = 'none';
+  }
+
+  // Insight card
+  document.getElementById('insightCard').style.display = showComparison ? 'block' : 'none';
+
+  // Sliders card
+  const slidersCard = document.getElementById('slidersCard');
+  if (selectedRole === "Custom Assessment") {
+    slidersCard.style.display = 'block';
+    renderSliders();
+  } else {
+    slidersCard.style.display = 'none';
+  }
+
+  // Summary
+  document.getElementById('summaryTitle').textContent = `Proficiency Summary: ${selectedRole}`;
+  renderDomainGrid(scores);
+}
+
+function renderSliders() {
+  const container = document.getElementById('slidersContainer');
+  container.innerHTML = '';
+  domains.forEach(d => {
+    const val = customScores[d.key];
+    const row = document.createElement('div');
+    row.className = 'slider-row';
+    row.innerHTML = `
+      <div class="slider-label"><span class="key" style="color:${d.color}">${d.key}</span> – ${d.name}</div>
+      <input type="range" min="1" max="4" value="${val}" style="accent-color:${d.color};background:linear-gradient(90deg,${d.color}30,${d.color}10);" data-key="${d.key}"/>
+      <span class="slider-badge" style="background:${d.color}18;color:${d.color};">${levels[val]}</span>`;
+    const input = row.querySelector('input');
+    input.addEventListener('input', e => {
+      customScores[d.key] = parseInt(e.target.value);
+      render();
+    });
+    container.appendChild(row);
+  });
+}
+
+function renderDomainGrid(scores) {
+  const grid = document.getElementById('domainGrid');
+  grid.innerHTML = '';
+  domains.forEach(d => {
+    const lv = scores[d.key];
+    const isExpanded = expandedCard === d.key;
+    const card = document.createElement('div');
+    card.className = 'domain-card' + (isExpanded ? ' expanded' : '');
+    card.style.borderLeftColor = d.color;
+    card.style.background = isExpanded
+      ? `${d.color}12`
+      : `linear-gradient(90deg, ${d.color}08 0%, transparent 100%)`;
+    card.onclick = () => { expandedCard = expandedCard === d.key ? null : d.key; render(); };
+    card.onmouseenter = () => hoverDomain(d.key);
+    card.onmouseleave = () => unhoverDomain();
+
+    let outcomesHTML = '';
+    if (d.outcomes[lv]) {
+      outcomesHTML = `<div class="dc-outcomes" style="border-top-color:${d.color}30;">
+        <div class="outcomes-title" style="color:${d.color};">${levels[lv]} Outcomes:</div>
+        <ul>${d.outcomes[lv].map(o => `<li>${o}</li>`).join('')}</ul>
+      </div>`;
+    }
+
+    card.innerHTML = `
+      <div class="dc-header">
+        <div class="dc-badge" style="background:${d.color};">${d.key}</div>
+        <div style="flex:1;">
+          <div class="dc-name">${d.name}</div>
+          <div class="dc-desc">${d.desc}</div>
+          <div class="dc-level" style="color:${d.color};">${levels[lv]}</div>
+          <div class="dc-kpi">${d.kpi}</div>
+        </div>
+      </div>
+      ${outcomesHTML}`;
+    grid.appendChild(card);
+  });
+}
+
+// ─── Hover ───
+function hoverDomain(key) {
+  hoveredDomain = key;
+  const scores = getScores();
+  const d = domains.find(x => x.key === key);
+  const lv = scores[key];
+  const tip = document.getElementById('tooltip');
+  tip.classList.add('visible');
+  tip.style.borderColor = d.color;
+  tip.innerHTML = `
+    <div class="tip-title" style="color:${d.color};">${d.key} – ${d.name}</div>
+    <div class="tip-level">${levels[lv]} Level</div>
+    <div class="tip-heading">Learning Outcomes:</div>
+    <ul>${d.outcomes[lv].map(o => `<li>${o}</li>`).join('')}</ul>`;
+  // Pulse the dot
+  const dot = document.querySelector(`.domain-dot[data-key="${key}"]`);
+  if (dot) dot.setAttribute('r', '12');
+}
+function unhoverDomain() {
+  hoveredDomain = null;
+  document.getElementById('tooltip').classList.remove('visible');
+  document.querySelectorAll('.domain-dot').forEach(d => d.setAttribute('r', '8'));
+}
+
+// ─── Init ───
+render();
+</script>
+</body>
+</html>
